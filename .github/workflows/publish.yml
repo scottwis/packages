@@ -20,7 +20,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    # repo-add and pacman's gpg setup live in the Arch image.
+    # repo-add lives in the Arch image; other formats will add their tools here.
     container: archlinux:latest
     steps:
       - name: Install tools

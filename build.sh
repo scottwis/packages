@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Rebuilds site/ from scratch: the newest release of every project in
-# projects.txt, signed, plus a signed pacman database per architecture.
+# projects.txt, signed, with an index per package format (Arch today).
 set -euo pipefail
 cd "$(dirname "$0")"
 
