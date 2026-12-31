@@ -1,0 +1,52 @@
+name: Publish
+
+on:
+  repository_dispatch:
+    types: [publish]
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One writer: builds queue up rather than racing each other to Pages.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # repo-add and pacman's gpg setup live in the Arch image.
+    container: archlinux:latest
+    steps:
+      - name: Install tools
+        run: pacman -Syu --noconfirm --needed github-cli git libarchive
+      - uses: actions/checkout@v4
+      - name: Import signing key
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+        run: |
+          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --quiet --import
+          echo "pinentry-mode loopback" >> ~/.gnupg/gpg.conf
+      - name: Build site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GPG_KEY_ID: ${{ vars.GPG_KEY_ID }}
+        run: ./build.sh
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
