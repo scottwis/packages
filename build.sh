@@ -41,4 +41,21 @@ gpg --batch --export --armor "$KEY" > site/scottwis.asc
 cp index.html site/
 touch site/.nojekyll
 
+# Pages serves no directory listings, so every directory below the root
+# gets an index.html naming what it holds.
+find site -mindepth 1 -type d | sort | while read -r dir; do
+  rel=${dir#site/}
+  {
+    printf '<!DOCTYPE html><html><head><meta charset="utf-8"><title>%s</title></head><body><h1>/%s</h1><ul>\n' "$rel" "$rel"
+    printf '<li><a href="../">../</a></li>\n'
+    find "$dir" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort | while read -r d; do
+      printf '<li><a href="%s/">%s/</a></li>\n' "$d" "$d"
+    done
+    find "$dir" -mindepth 1 -maxdepth 1 -type f ! -name index.html -printf '%f\t%s\n' | sort | while IFS=$'\t' read -r f size; do
+      printf '<li><a href="%s">%s</a> <small>(%s bytes)</small></li>\n' "$f" "$f" "$size"
+    done
+    printf '</ul></body></html>\n'
+  } > "$dir/index.html"
+done
+
 find site -type f | sort
