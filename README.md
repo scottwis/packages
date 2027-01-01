@@ -49,8 +49,9 @@ sources line and the `.repo` file URL.
 
 `publish.yml` rebuilds the whole site from scratch on every run, so it is
 idempotent and has a single writer (the `pages` concurrency group). It runs
-nightly, by hand, and when a project's release workflow sends a
-`repository_dispatch` event of type `publish`:
+by hand and when a project's release workflow sends a `repository_dispatch`
+event of type `publish`; nothing runs on a schedule, so a published site
+changes only when a release does:
 
 ```sh
 gh api -X POST repos/scottwis/packages/dispatches -f event_type=publish
