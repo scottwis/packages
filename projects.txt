@@ -1,3 +1,4 @@
 # One project per line: <owner/repo> <pkgname>
 # The latest GitHub release of each repo must carry <pkgname>-<ver>-<arch>.pkg.tar.zst assets.
 scottwis/huelight-tui huelight
+scottwis/huelight-panel huelight-panel
