@@ -6,6 +6,9 @@ cd "$(dirname "$0")"
 
 REPO=scottwis                                  # pacman repo name: [scottwis]
 KEY=${GPG_KEY_ID:?set GPG_KEY_ID to the signing key fingerprint}
+# pacman fetches from arch/$arch, its own architecture, so a package built
+# for "any" is placed in every one of these.
+ARCHES=(aarch64 x86_64)
 
 rm -rf site
 mkdir -p site
@@ -16,8 +19,15 @@ while read -r repo pkg; do
   gh release download --repo "$repo" --pattern "$pkg-*.pkg.tar.zst" --dir "$tmp"
   for f in "$tmp"/*.pkg.tar.zst; do
     arch=$(bsdtar -xOf "$f" .PKGINFO | sed -n 's/^arch = //p')
-    mkdir -p "site/arch/$arch"
-    mv "$f" "site/arch/$arch/"
+    if [[ $arch == any ]]; then
+      for a in "${ARCHES[@]}"; do
+        mkdir -p "site/arch/$a"
+        cp "$f" "site/arch/$a/"
+      done
+    else
+      mkdir -p "site/arch/$arch"
+      mv "$f" "site/arch/$arch/"
+    fi
   done
   rm -rf "$tmp"
 done < projects.txt
